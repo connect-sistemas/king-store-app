@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KING STORE — App</title>
+<meta name="description" content="App da KING STORE: catálogo completo, monte seu pedido e finalize pelo WhatsApp. Fortaleza/CE.">
+<meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KING STORE">
+<link rel="icon" href="img/icone.jpg">
+<link rel="apple-touch-icon" href="img/icone.jpg">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --preto:#111111; --dourado:#c9a227; --dourado2:#a8861b;
+    --fundo:#f6f3ec; --cartao:#fff; --cinza:#6f6a5e; --linha:#e8e2d4;
+    --whats:#25d366; --whats-escuro:#1eb85a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Inter',system-ui,sans-serif;background:#e9e4d6;color:var(--preto)}
+  .serif{font-family:'Playfair Display',Georgia,serif}
+  #app{max-width:480px;margin:0 auto;background:var(--fundo);min-height:100dvh;display:flex;flex-direction:column;box-shadow:0 0 44px rgba(0,0,0,.18);position:relative}
+
+  /* ---------- topo do app ---------- */
+  .topo-app{position:sticky;top:0;z-index:40;background:var(--preto);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-top)*0);display:flex;align-items:center;gap:12px}
+  .topo-app img{width:46px;height:46px;border-radius:12px;object-fit:cover;background:#fff}
+  .topo-app .nome{line-height:1.15}
+  .topo-app .nome b{font-size:1.06rem;letter-spacing:.02em}
+  .topo-app .nome small{display:block;color:#d8cf9f;font-size:.78rem;font-weight:600}
+  .topo-app .insta{margin-left:auto;color:#fff;text-decoration:none;font-size:.82rem;font-weight:700;border:1.5px solid #444;border-radius:999px;padding:7px 13px}
+
+  main{flex:1;padding-bottom:96px}
+  .tela{display:none;animation:sobe .22s ease}
+  .tela.ativa{display:block}
+  @keyframes sobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ---------- início ---------- */
+  .banner{position:relative;margin:14px 14px 0;border-radius:20px;overflow:hidden}
+  .banner img{width:100%;height:300px;object-fit:cover}
+  .banner .veo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,10,.05) 40%,rgba(10,10,10,.82))}
+  .banner .txt{position:absolute;left:18px;right:18px;bottom:16px;color:#fff}
+  .banner .txt h1{font-size:1.55rem;line-height:1.15}
+  .banner .txt h1 em{color:var(--dourado);font-style:normal}
+  .banner .txt p{font-size:.9rem;color:#efe9d6;margin:6px 0 12px}
+  .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;border-radius:999px;padding:12px 20px;font-size:.95rem;border:none;cursor:pointer}
+  .btn-dourado{background:var(--dourado);color:var(--preto)}
+  .btn-whats{background:var(--whats);color:#06381a}
+  .btn-preto{background:var(--preto);color:#fff;width:100%;justify-content:center;padding:15px;font-size:1rem;border-radius:14px}
+  .btn-preto:disabled{background:#cfcaba;color:#8a8578}
+
+  .secao-tit{padding:22px 18px 10px;display:flex;align-items:baseline;justify-content:space-between}
+  .secao-tit h2{font-size:1.18rem}
+  .secao-tit a{color:var(--dourado2);font-weight:700;font-size:.88rem;text-decoration:none;cursor:pointer}
+
+  .destaques{display:flex;gap:14px;overflow-x:auto;padding:4px 18px 10px;scroll-snap-type:x mandatory}
+  .destaques::-webkit-scrollbar{display:none}
+  .dest{flex:0 0 168px;scroll-snap-align:start;background:var(--cartao);border:1px solid var(--linha);border-radius:16px;overflow:hidden}
+  .dest img{width:100%;height:190px;object-fit:cover}
+  .dest .d-info{padding:10px 12px 12px}
+  .dest .d-info b{font-size:.9rem;display:block;line-height:1.3}
+  .dest .d-info span{font-weight:800;font-size:.95rem}
+  .dest .d-info span.consulta{color:var(--dourado2);font-size:.83rem}
+
+  .atalhos{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 18px 0}
+  .atalho{background:var(--preto);color:#fff;border-radius:16px;padding:18px 16px;text-decoration:none;cursor:pointer}
+  .atalho .ic{font-size:1.5rem}
+  .atalho b{display:block;margin-top:8px;font-size:1rem}
+  .atalho small{color:#cfc8a8;font-size:.8rem}
+  .atalho.claro{background:#fff;color:var(--preto);border:1px solid var(--linha)}
+  .atalho.claro small{color:var(--cinza)}
+
+  .sobre-app{margin:20px 14px 0;background:#fff;border:1px solid var(--linha);border-radius:18px;overflow:hidden}
+  .sobre-app img{width:100%;height:210px;object-fit:cover}
+  .sobre-app .s-txt{padding:16px 18px 18px}
+  .sobre-app h3{margin-bottom:8px}
+  .sobre-app p{color:#3d382c;font-size:.94rem;margin-bottom:10px}
+  .sobre-app .end{font-size:.9rem;color:var(--cinza)}
+
+  /* ---------- catálogo ---------- */
+  .busca{padding:14px 14px 0}
+  .busca input{width:100%;border:1.5px solid var(--linha);border-radius:999px;padding:13px 18px;font:inherit;font-size:.98rem;background:#fff}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 18px 4px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1.5px solid var(--linha);background:#fff;border-radius:999px;padding:8px 17px;font-weight:700;cursor:pointer;font-size:.9rem}
+  .chip.ativo{background:var(--preto);color:#fff;border-color:var(--preto)}
+  .lista{padding:10px 14px;display:flex;flex-direction:column;gap:14px}
+  .card{display:flex;gap:13px;background:#fff;border:1px solid var(--linha);border-radius:18px;padding:11px}
+  .card img{width:104px;height:130px;object-fit:cover;border-radius:12px;flex:0 0 auto}
+  .card .c-info{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+  .card h3{font-size:.99rem;line-height:1.3}
+  .card .desc{color:var(--cinza);font-size:.83rem;line-height:1.4}
+  .card .preco{font-weight:800;font-size:1.05rem;margin-top:auto}
+  .card .preco.consulta{color:var(--dourado2);font-size:.86rem}
+  .tamanhos{display:flex;gap:5px;flex-wrap:wrap}
+  .tam{border:1.5px solid var(--linha);background:#fff;border-radius:9px;min-width:37px;padding:6px 0;text-align:center;font-weight:700;cursor:pointer;font-size:.85rem}
+  .tam.sel{background:var(--dourado);border-color:var(--dourado)}
+  .btn-add{background:var(--preto);color:#fff;border:none;border-radius:11px;padding:11px;font-weight:700;cursor:pointer;font-size:.92rem;width:100%}
+  .btn-add:active{background:var(--dourado);color:var(--preto)}
+  .sem-resultado{text-align:center;color:var(--cinza);padding:30px 10px}
+
+  /* ---------- pedido ---------- */
+  .pedido-box{padding:14px;display:flex;flex-direction:column;gap:14px}
+  .item{display:flex;gap:12px;background:#fff;border:1px solid var(--linha);border-radius:16px;padding:10px}
+  .item img{width:58px;height:74px;object-fit:cover;border-radius:10px}
+  .item .det{flex:1;min-width:0}
+  .item .det b{font-size:.92rem;display:block;line-height:1.3}
+  .item .det small{color:var(--cinza)}
+  .item .acoes-item{display:flex;align-items:center;gap:9px;margin-top:7px}
+  .qbtn{width:29px;height:29px;border-radius:9px;border:1.5px solid var(--linha);background:#fff;font-weight:800;cursor:pointer;font-size:1rem}
+  .remover{margin-left:auto;background:none;border:none;color:#b3261e;font-weight:700;cursor:pointer;font-size:.85rem}
+  .vazio{text-align:center;color:var(--cinza);padding:34px 14px;background:#fff;border:1px dashed var(--linha);border-radius:16px}
+  .form{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:11px}
+  .form h3{font-size:1.02rem}
+  .campo{width:100%;border:1.5px solid var(--linha);border-radius:11px;padding:12px;font:inherit;font-size:.95rem;background:#fff}
+  .total-linha{display:flex;justify-content:space-between;font-weight:800;font-size:1.06rem}
+  .aviso{font-size:.83rem;color:var(--cinza)}
+  .btn-finalizar{background:var(--whats);color:#06381a;border:none;border-radius:14px;padding:16px;font-weight:800;font-size:1.02rem;cursor:pointer;width:100%}
+  .btn-finalizar:active{background:var(--whats-escuro);color:#fff}
+  .btn-finalizar:disabled{background:#d8d8d8;color:#777}
+
+  /* ---------- navegação inferior ---------- */
+  .nav-inf{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);background:#fff;border-top:1px solid var(--linha);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+  .nav-inf button{flex:1;background:none;border:none;padding:10px 0 12px;font:inherit;font-size:.78rem;font-weight:700;color:var(--cinza);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+  .nav-inf button .ic{font-size:1.3rem}
+  .nav-inf button.ativo{color:var(--preto)}
+  .nav-inf button.ativo .ic{transform:scale(1.12)}
+  .badge{position:absolute;top:4px;right:calc(50% - 24px);background:var(--dourado);color:var(--preto);border-radius:999px;min-width:20px;height:20px;font-size:.72rem;display:flex;align-items:center;justify-content:center;padding:0 5px;font-weight:800}
+
+  /* ---------- whatsapp flutuante ---------- */
+  .whats-flut{position:fixed;right:max(18px, calc(50% - 240px + 18px));bottom:calc(86px + env(safe-area-inset-bottom));z-index:45;width:58px;height:58px;border-radius:50%;background:var(--whats);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+  .whats-flut svg{width:32px;height:32px;fill:#fff}
+
+  .toast{position:fixed;left:50%;bottom:160px;transform:translate(-50%,16px);background:var(--preto);color:#fff;padding:11px 20px;border-radius:999px;font-weight:600;font-size:.92rem;z-index:120;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
+  .toast.visivel{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="topo-app">
+    <img src="img/logo.jpg" alt="KING STORE">
+    <div class="nome">
+      <b>KING STORE 👑</b>
+      <small>Fortaleza/CE · Pedidos pelo app</small>
+    </div>
+    <a class="insta" href="https://www.instagram.com/kingstore085_" target="_blank" rel="noopener">Instagram</a>
+  </div>
+
+  <main>
+    <!-- INÍCIO -->
+    <div class="tela ativa" id="tela-inicio">
+      <div class="banner">
+        <img src="img/loja-equipe.jpg" alt="Equipe e clientes na KING STORE">
+        <div class="veo"></div>
+        <div class="txt">
+          <h1 class="serif">Vista-se como um <em>rei</em>.</h1>
+          <p>Monte seu pedido aqui no app e finalize no WhatsApp da loja.</p>
+          <button class="btn btn-dourado" onclick="irPara('catalogo')">Ver o catálogo</button>
+        </div>
+      </div>
+
+      <div class="secao-tit">
+        <h2 class="serif">Destaques</h2>
+        <a onclick="irPara('catalogo')">ver tudo →</a>
+      </div>
+      <div class="destaques" id="destaques"></div>
+
+      <div class="atalhos">
+        <div class="atalho" onclick="irPara('catalogo')">
+          <div class="ic">👕</div>
+          <b>Catálogo completo</b>
+          <small>Camisas, shorts, calças e polos</small>
+        </div>
+        <a class="atalho claro" href="https://wa.me/5585992081769?text=Ol%C3%A1%2C%20KING%20STORE!%20Vim%20pelo%20app%20e%20quero%20atendimento." target="_blank" rel="noopener">
+          <div class="ic">💬</div>
+          <b>Falar com a loja</b>
+          <small>Atendimento no WhatsApp</small>
+        </a>
+      </div>
+
+      <div class="sobre-app">
+        <img src="img/reel-giro-loja.jpg" alt="Interior da KING STORE com a logo na parede">
+        <div class="s-txt">
+          <h3 class="serif">A KING STORE</h3>
+          <p>Loja de roupas em Fortaleza/CE: oversized em malha peruana, sarja, calça jogador, polos e as novidades do Instagram, tudo num só lugar.</p>
+          <p class="end">📍 Fortaleza/CE — chame no WhatsApp para endereço e horários.<br>
+          📸 <a href="https://www.instagram.com/kingstore085_" target="_blank" rel="noopener" style="color:var(--dourado2);font-weight:700">@kingstore085_</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATÁLOGO -->
+    <div class="tela" id="tela-catalogo">
+      <div class="busca">
+        <input type="search" id="campoBusca" placeholder="🔎 Buscar peça..." oninput="montarLista()">
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="lista" id="lista"></div>
+    </div>
+
+    <!-- PEDIDO -->
+    <div class="tela" id="tela-pedido">
+      <div class="secao-tit"><h2 class="serif">Meu pedido</h2></div>
+      <div class="pedido-box">
+        <div id="itens"></div>
+        <div class="form">
+          <h3>Seus dados</h3>
+          <input class="campo" id="nomeCliente" type="text" placeholder="Seu nome">
+          <select class="campo" id="entrega">
+            <option value="Retirada na loja">Retirada na loja</option>
+            <option value="Entrega (a combinar)">Entrega (a combinar no WhatsApp)</option>
+          </select>
+          <select class="campo" id="pagamento">
+            <option value="Pix">Pagamento: Pix</option>
+            <option value="Cartão">Pagamento: Cartão</option>
+            <option value="Dinheiro">Pagamento: Dinheiro</option>
+            <option value="A combinar">Pagamento: a combinar</option>
+          </select>
+          <input class="campo" id="obsPedido" type="text" placeholder="Observações (opcional)">
+          <div class="total-linha"><span>Total dos itens com preço</span><span id="totalValor">R$ 0,00</span></div>
+          <p class="aviso" id="avisoConsulta"></p>
+          <button class="btn-finalizar" id="btnFinalizar" onclick="finalizarPedido()">Enviar pedido no WhatsApp 💬</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- WHATSAPP FLUTUANTE -->
+  <a class="whats-flut" href="https://wa.me/5585992081769?text=Ol%C3%A1%2C%20KING%20STORE!%20Vim%20pelo%20app%20e%20quero%20atendimento." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 .8C7.6.8.8 7.6.8 16c0 2.7.7 5.3 2 7.6L.8 31.2l7.8-2c2.2 1.2 4.7 1.9 7.4 1.9 8.4 0 15.2-6.8 15.2-15.2S24.4.8 16 .8zm0 27.7c-2.4 0-4.7-.6-6.7-1.9l-.5-.3-4.6 1.2 1.2-4.5-.3-.5c-1.3-2-2-4.3-2-6.6C3.1 8.9 8.9 3.1 16 3.1S28.9 8.9 28.9 16 23.1 28.5 16 28.5zm8.3-7.5c-.5-.2-2.7-1.3-3.1-1.5-.4-.2-.7-.2-1 .2-.3.5-1.1 1.4-1.4 1.7-.3.3-.5.3-1 .1-.5-.2-1.9-.7-3.7-2.3-1.4-1.2-2.3-2.7-2.6-3.2-.3-.5 0-.7.2-1l.9-1.1c.2-.3.3-.5.5-.8.2-.3.1-.6 0-.8l-1.4-3.4c-.4-.9-.8-.8-1-.8h-.9c-.3 0-.8.1-1.2.6-.4.5-1.6 1.6-1.6 4s1.7 4.8 1.9 5.1c.2.3 3.3 5 8 7 .8.3 1.5.6 2 .7 1.4.5 1.7.4 2.3.3.7-.1 2.7-1.1 3-2.2.4-1.1.4-2 .3-2.2-.1-.2-.4-.3-.9-.5z"/></svg>
+  </a>
+
+  <!-- NAVEGAÇÃO INFERIOR -->
+  <nav class="nav-inf">
+    <button id="nav-inicio" class="ativo" onclick="irPara('inicio')"><span class="ic">🏠</span>Início</button>
+    <button id="nav-catalogo" onclick="irPara('catalogo')"><span class="ic">👕</span>Catálogo</button>
+    <button id="nav-pedido" onclick="irPara('pedido')"><span class="ic">🛍️</span>Pedido<span class="badge" id="badgePedido" style="display:none">0</span></button>
+  </nav>
+
+  <div class="toast" id="toast">Adicionado ao pedido ✔</div>
+</div>
+
+<script>
+const WHATS = '5585992081769';
+const PRODUTOS = [
+  {id:'oversized', nome:'Camisa Oversized — Malha Peruana', desc:'Modelagem oversized em malha peruana premium. A queridinha da loja.', preco:null, img:'img/catalogo-oversized.jpg', cat:'Camisas'},
+  {id:'short-sarja', nome:'Short Sarja Peletizado com Elastano', desc:'Sarja peletizada com elastano — conforto e presença. Várias cores.', preco:129.99, img:'img/catalogo-shorts-tommy.jpg', cat:'Shorts'},
+  {id:'calca-jogador', nome:'Calça Jogador Vettore', desc:'Jeans jogador Vettore, lavagem escura, caimento perfeito.', preco:null, img:'img/catalogo-calca-jogador.jpg', cat:'Calças'},
+  {id:'short-moletom', nome:'Short Moletom com Cordão', desc:'Moletom macio com cordão reforçado. Conforto o dia todo.', preco:null, img:'img/catalogo-short-moletom.jpg', cat:'Shorts'},
+  {id:'polo-chinesa', nome:'Gola Polo Chinesa Tecnológica', desc:'Tecido tecnológico com gola chinesa. Elegância sem esforço.', preco:null, img:'img/reel-polos-chinesas.jpg', cat:'Polos'},
+  {id:'polo', nome:'Camisa Polo Clássica', desc:'Polos clássicas em várias cores, direto da nossa parede de destaques.', preco:null, img:'img/reel-polos.jpg', cat:'Polos'}
+];
+const TAMANHOS = ['P','M','G','GG'];
+const dinheiro = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+let carrinho = {};
+let tamSel = {};
+PRODUTOS.forEach(p => tamSel[p.id] = 'M');
+let filtroAtual = 'Todos';
+
+/* ---------- navegação ---------- */
+function irPara(tela){
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  document.getElementById('tela-' + tela).classList.add('ativa');
+  document.querySelectorAll('.nav-inf button').forEach(b => b.classList.remove('ativo'));
+  document.getElementById('nav-' + tela).classList.add('ativo');
+  window.scrollTo({top:0});
+}
+
+/* ---------- destaques ---------- */
+function montarDestaques(){
+  document.getElementById('destaques').innerHTML = PRODUTOS.map(p => `
+    <div class="dest" onclick="irPara('catalogo')">
+      <img src="${p.img}" alt="${p.nome}" loading="lazy">
+      <div class="d-info">
+        <b>${p.nome}</b>
+        ${p.preco ? `<span>${dinheiro(p.preco)}</span>` : `<span class="consulta">Preço sob consulta</span>`}
+      </div>
+    </div>`).join('');
+}
+
+/* ---------- catálogo ---------- */
+function montarChips(){
+  const cats = ['Todos', ...new Set(PRODUTOS.map(p=>p.cat))];
+  document.getElementById('chips').innerHTML = cats.map(c =>
+    `<button class="chip ${c===filtroAtual?'ativo':''}" onclick="filtrar('${c}')">${c}</button>`).join('');
+}
+function filtrar(c){ filtroAtual = c; montarChips(); montarLista(); }
+
+function montarLista(){
+  const busca = document.getElementById('campoBusca').value.trim().toLowerCase();
+  const lista = PRODUTOS.filter(p =>
+    (filtroAtual==='Todos' || p.cat===filtroAtual) &&
+    (p.nome + ' ' + p.desc).toLowerCase().includes(busca));
+  document.getElementById('lista').innerHTML = lista.length ? lista.map(p => `
+    <article class="card">
+      <img src="${p.img}" alt="${p.nome}" loading="lazy">
+      <div class="c-info">
+        <h3>${p.nome}</h3>
+        <p class="desc">${p.desc}</p>
+        ${p.preco ? `<div class="preco">${dinheiro(p.preco)}</div>` : `<div class="preco consulta">Preço sob consulta no WhatsApp</div>`}
+        <div class="tamanhos">${TAMANHOS.map(t =>
+          `<button class="tam ${tamSel[p.id]===t?'sel':''}" onclick="selTam('${p.id}','${t}')">${t}</button>`).join('')}
+        </div>
+        <button class="btn-add" onclick="adicionar('${p.id}')">Adicionar ao pedido</button>
+      </div>
+    </article>`).join('')
+    : '<div class="sem-resultado">Nenhuma peça encontrada. Tente outra busca 👑</div>';
+}
+function selTam(id, t){ tamSel[id] = t; montarLista(); }
+
+/* ---------- pedido ---------- */
+function adicionar(id){
+  const chave = id + '|' + tamSel[id];
+  if(!carrinho[chave]) carrinho[chave] = {id, tamanho: tamSel[id], qtd: 0};
+  carrinho[chave].qtd++;
+  atualizarPedido();
+  const toast = document.getElementById('toast');
+  toast.classList.add('visivel');
+  setTimeout(()=>toast.classList.remove('visivel'), 1500);
+}
+function mudarQtd(chave, delta){
+  carrinho[chave].qtd += delta;
+  if(carrinho[chave].qtd <= 0) delete carrinho[chave];
+  atualizarPedido();
+}
+function removerItem(chave){ delete carrinho[chave]; atualizarPedido(); }
+
+function atualizarPedido(){
+  const chaves = Object.keys(carrinho);
+  const totalQtd = chaves.reduce((s,c)=>s+carrinho[c].qtd,0);
+  const badge = document.getElementById('badgePedido');
+  badge.style.display = totalQtd ? 'flex' : 'none';
+  badge.textContent = totalQtd;
+
+  const box = document.getElementById('itens');
+  if(!chaves.length){
+    box.innerHTML = '<div class="vazio">Seu pedido está vazio.<br>Escolha suas peças no catálogo 👑</div>';
+  } else {
+    box.innerHTML = chaves.map(chave => {
+      const it = carrinho[chave];
+      const p = PRODUTOS.find(x=>x.id===it.id);
+      return `<div class="item">
+        <img src="${p.img}" alt="${p.nome}">
+        <div class="det">
+          <b>${p.nome}</b>
+          <small>Tamanho ${it.tamanho} · ${p.preco ? dinheiro(p.preco)+' un.' : 'preço sob consulta'}</small>
+          <div class="acoes-item">
+            <button class="qbtn" onclick="mudarQtd('${chave}',-1)">−</button>
+            <strong>${it.qtd}</strong>
+            <button class="qbtn" onclick="mudarQtd('${chave}',1)">+</button>
+            <button class="remover" onclick="removerItem('${chave}')">remover</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  let total = 0, temConsulta = false;
+  chaves.forEach(c => {
+    const it = carrinho[c];
+    const p = PRODUTOS.find(x=>x.id===it.id);
+    if(p.preco) total += p.preco * it.qtd; else temConsulta = true;
+  });
+  document.getElementById('totalValor').textContent = dinheiro(total);
+  document.getElementById('avisoConsulta').textContent = temConsulta
+    ? '⚠️ Itens com preço sob consulta têm o valor confirmado pela loja no WhatsApp.'
+    : '';
+  document.getElementById('btnFinalizar').disabled = !chaves.length;
+}
+
+function finalizarPedido(){
+  const chaves = Object.keys(carrinho);
+  if(!chaves.length) return;
+  const nome = document.getElementById('nomeCliente').value.trim();
+  const entrega = document.getElementById('entrega').value;
+  const pagamento = document.getElementById('pagamento').value;
+  const obs = document.getElementById('obsPedido').value.trim();
+  let linhas = ['Olá, KING STORE! 👑 Fiz um pedido pelo app:', ''];
+  let total = 0;
+  chaves.forEach((c, i) => {
+    const it = carrinho[c];
+    const p = PRODUTOS.find(x=>x.id===it.id);
+    if(p.preco){
+      total += p.preco * it.qtd;
+      linhas.push(`${i+1}) ${p.nome} — Tam. ${it.tamanho} — Qtd. ${it.qtd} — ${dinheiro(p.preco*it.qtd)}`);
+    } else {
+      linhas.push(`${i+1}) ${p.nome} — Tam. ${it.tamanho} — Qtd. ${it.qtd} — (preço a consultar)`);
+    }
+  });
+  linhas.push('');
+  if(total > 0) linhas.push(`Total dos itens com preço: ${dinheiro(total)}`);
+  if(nome) linhas.push(`Nome: ${nome}`);
+  linhas.push(`Entrega: ${entrega}`);
+  linhas.push(`Pagamento: ${pagamento}`);
+  if(obs) linhas.push(`Observações: ${obs}`);
+  linhas.push('', 'Aguardo a confirmação. Obrigado!');
+  window.open(`https://wa.me/${WHATS}?text=${encodeURIComponent(linhas.join('\n'))}`, '_blank');
+}
+
+montarDestaques();
+montarChips();
+montarLista();
+atualizarPedido();
+</script>
+</body>
+</html>
